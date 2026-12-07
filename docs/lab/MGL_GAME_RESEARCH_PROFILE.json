@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "programmeId": "MGL-ONBOARD-001",
+  "gameId": "ares-outpost",
+  "gameName": "Ares Outpost: Mars Colony & Spice Harvester Sim",
+  "repository": "https://github.com/skinkusa/ares_outpost.git",
+  "branch": "main",
+  "subjectCommit": "550cb01cdc1abb4b6dcc5a9cb6701bd910356d28",
+  "labAuthorityRepository": "https://github.com/skinkusa/metaguard_lab",
+  "labAuthorityCommit": "38c2e717a8730ee746162a4d8a9bac8aa0a9bb94",
+  "developmentStatus": "playable-prototype-pre-steam",
+  "techStack": {
+    "runtime": "React 19 + TypeScript + Vite 8 + Tailwind CSS 4",
+    "desktopWrapper": "Electron (electron/main.cjs scaffolded, not yet packaged)",
+    "charts": "Recharts",
+    "tests": "tsx (src/utils/economy.test.ts)"
+  },
+  "simulationDomains": [
+    {
+      "id": "resource-economy",
+      "name": "Colony Resource & Life-Support Economy",
+      "files": ["src/App.tsx", "src/utils/constants.ts", "src/types/colony.ts"],
+      "readiness": "coupled-to-react"
+    },
+    {
+      "id": "harvester-fleet",
+      "name": "Spice Harvester Fleet & Logistics",
+      "files": ["src/App.tsx", "src/components/MarsCanvas.tsx", "src/utils/constants.ts"],
+      "readiness": "coupled-to-react"
+    },
+    {
+      "id": "weather-hazards",
+      "name": "Martian Weather, Day/Night & Radiation",
+      "files": ["src/App.tsx", "src/utils/terrain.ts"],
+      "readiness": "coupled-to-react"
+    },
+    {
+      "id": "progression-charter",
+      "name": "Tech Tree, Earth Contracts & Colony Charter",
+      "files": ["src/App.tsx", "src/components/TechTreeModal.tsx", "src/components/TradeRocketModal.tsx", "src/components/CharterModal.tsx"],
+      "readiness": "coupled-to-react"
+    },
+    {
+      "id": "population-morale",
+      "name": "Colonist Population, Health & Morale",
+      "files": ["src/App.tsx", "src/components/ColonyAdvisorModal.tsx"],
+      "readiness": "coupled-to-react"
+    }
+  ],
+  "existingCapabilities": {
+    "headlessExecution": "not-available",
+    "seededRng": "not-available",
+    "saveLoad": "localStorage (src/utils/colonySave.ts)",
+    "telemetry": "in-memory ResourceHistoryPoint[] (ResourceMonitor.tsx)",
+    "tests": ["npm test (src/utils/economy.test.ts)", "npm run lint (tsc --noEmit)", "npm run build (vite build)"]
+  },
+  "adapterReadiness": {
+    "contractVersion": 1,
+    "status": "NO-GO",
+    "blocker": "Simulation tick loop and state live inside React hooks in src/App.tsx; no headless pure-TS engine entry point exists yet."
+  },
+  "determinismReadiness": {
+    "status": "NO-GO",
+    "mathRandomSites": {
+      "src/App.tsx": 27,
+      "src/utils/terrain.ts": 23,
+      "src/components/MarsCanvas.tsx": 57,
+      "src/utils/audio.ts": 1
+    },
+    "clockSites": {
+      "src/App.tsx": 5,
+      "src/utils/terrain.ts": 3,
+      "src/components/MarsCanvas.tsx": 29,
+      "src/utils/audio.ts": 4
+    }
+  },
+  "instrumentationReadiness": {
+    "status": "REVISE",
+    "notes": "ResourceHistoryPoint[] exists for UI charts but lacks identity-level accounting, RNG draw counts, and conservation-law assertions."
+  },
+  "researchOpportunities": [
+    {
+      "id": "ARES-RES-001",
+      "title": "Early-Game Sol 1-10 Life-Support & Power Stability",
+      "priority": 1,
+      "question": "What build orders and dust-storm timings cause unrecoverable O2/Water/Power death spirals?"
+    },
+    {
+      "id": "ARES-RES-002",
+      "title": "Harvester Fleet ROI & Spice-to-Credits Payback",
+      "priority": 2,
+      "question": "How do Scout, Heavy, and Titan harvesters compare in net Credits/Sol across spice vein distances?"
+    },
+    {
+      "id": "ARES-RES-003",
+      "title": "Colony Charter Phase 1-3 Pacing",
+      "priority": 3,
+      "question": "What is the distribution of Sols to complete Charter Phases 1-3 under standard play?"
+    }
+  ],
+  "unresolvedOwnerQuestions": [
+    "Target Sol-to-completion pacing for Colony Charter Phases 1-3.",
+    "Acceptable dust-storm lethality / failure rate for early-game colonies.",
+    "Whether MarsCanvas.tsx worker/harvester movement should be part of headless simulation or decoupled."
+  ],
+  "integrationDependencies": [
+    "Extract pure-TypeScript simulation step() and initState() from src/App.tsx",
+    "Inject seeded PRNG to replace Math.random() in simulation and terrain generation"
+  ],
+  "recommendedNextAssignment": "MGL-ARES-001: Extract headless simulation step() + seeded PRNG interface from src/App.tsx without altering gameplay."
+}
