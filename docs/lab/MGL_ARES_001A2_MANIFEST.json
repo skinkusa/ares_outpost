@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "programmeId": "MGL-ARES-001A.2",
+  "repository": "https://github.com/skinkusa/ares_outpost.git",
+  "frozenSubjectSha": "c480f8094d71b03b38eaa2113322e795b5ab89cf",
+  "architectureParentSha": "0d56273105902ff3900caa554d2ef855cc0ca88e",
+  "researchBranch": "experiment/mgl-ares-001a2",
+  "verdict": "NO-GO",
+  "fixtures": [],
+  "executionCount": 0,
+  "paidApiUsd": 0,
+  "blockers": [
+    "No tick-boundary observability hook in src/App.tsx:892 (only 5s coarse localStorage autosave).",
+    "Global Math.random() interleaved between src/App.tsx (27 sites) and MarsCanvas.tsx rAF loop (57 sites).",
+    "No browser automation runner installed in package.json (zero new dependencies permitted)."
+  ],
+  "minimumRequiredInstrumentation": [
+    "Disabled-by-default tick-boundary capture hook in src/App.tsx.",
+    "Attribution/isolation of authoritative vs. cosmetic Math.random() and Date.now() reads during capture."
+  ]
+}
