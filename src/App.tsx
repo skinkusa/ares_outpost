@@ -6,6 +6,7 @@ import { observeClock, observeRandom } from './lab/observability';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { isResearchCaptureEnabled, observeTransition } from './lab/observability';
+import { computeConstructionUpdates } from './engine/construction';
 import confetti from 'canvas-confetti';
 import {
   ColonyEventLog,
@@ -911,19 +912,8 @@ export default function App() {
         observeTransition('tick_entry', { gameSpeed, dt });
       }
 
-      const construction = modules.filter((m) => m.constructProgress < 100);
-      if (construction.length > 0) {
-        const updates = construction.map((m) => {
-          const tiles = Math.max(1, m.width * m.height);
-          const duration = 15 + 5 * tiles;
-          const progress = Math.min(100, m.constructProgress + (100 / duration) * dt);
-          return {
-            id: m.id,
-            progress,
-            done: progress >= 100,
-            name: MODULE_BLUEPRINTS[m.type]?.name ?? 'Module',
-          };
-        });
+      const updates = computeConstructionUpdates(modules, dt);
+      if (updates.length > 0) {
         setModules((prev) =>
           prev.map((m) => {
             const update = updates.find((item) => item.id === m.id);

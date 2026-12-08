@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "programmeId": "MGL-ARES-001B",
+  "frozenSubjectSha": "c480f8094d71b03b38eaa2113322e795b5ab89cf",
+  "instrumentedReferenceSha": "2a7abafe99aca6dbe58864b839df986935e55d6b",
+  "researchBranch": "experiment/mgl-ares-001b",
+  "verdict": "REVISE",
+  "extractedModules": [
+    "src/engine/state.ts",
+    "src/engine/construction.ts",
+    "src/engine/commands.ts"
+  ],
+  "browserIntegratedModules": ["src/engine/construction.ts"],
+  "testsPassed": [
+    "src/engine/parity.test.ts",
+    "src/lab/observability.test.ts",
+    "tsc --noEmit",
+    "vite build"
+  ],
+  "dependenciesAdded": 0,
+  "paidApiUsd": 0,
+  "nextAssignment": "MGL-ARES-001B.2: Extract remaining resource, weather, and harvester tick transitions from src/App.tsx into src/engine/ and run full recorded-tape replay parity."
+}
