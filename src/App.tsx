@@ -1,3 +1,4 @@
+import { observeClock, observeRandom } from './lab/observability';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -210,10 +211,10 @@ function repairJobs(modules: ColonyModule[]): number {
 }
 
 function rollContract(): EarthContract {
-  const id = `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-  const roll = Math.random();
+  const id = `job_${observeClock('App.clock.1', 'App').toString(36)}_${observeRandom('App.rand.1', 'App').toString(36).slice(2, 6)}`;
+  const roll = observeRandom('App.rand.2', 'App');
   if (roll < 0.4) {
-    const goal = 50 + Math.floor(Math.random() * 3) * 10;
+    const goal = 50 + Math.floor(observeRandom('App.rand.3', 'App') * 3) * 10;
     return {
       id,
       status: 'offered',
@@ -229,8 +230,8 @@ function rollContract(): EarthContract {
     };
   }
   if (roll < 0.7) {
-    const goal = 25 + Math.floor(Math.random() * 2) * 10;
-    const supplies = Math.random() < 0.5;
+    const goal = 25 + Math.floor(observeRandom('App.rand.4', 'App') * 2) * 10;
+    const supplies = observeRandom('App.rand.5', 'App') < 0.5;
     return {
       id,
       status: 'offered',
@@ -245,7 +246,7 @@ function rollContract(): EarthContract {
       hold: null,
     };
   }
-  const hold = Math.random() < 0.5 ? 'power' : 'morale';
+  const hold = observeRandom('App.rand.6', 'App') < 0.5 ? 'power' : 'morale';
   return {
     id,
     status: 'offered',
@@ -407,7 +408,7 @@ function assignRepairWorker(
   if (!chosen) {
     const bay = allModules.find((m) => m.type === 'repairbay' && m.isActive) ?? mod;
     chosen = {
-      id: `worker_repair_${mod.id}_${Math.random().toString(36).slice(2, 7)}`,
+      id: `worker_repair_${mod.id}_${observeRandom('App.rand.7', 'App').toString(36).slice(2, 7)}`,
       x: (bay.x + bay.width / 2) * TILE_SIZE,
       y: (bay.y + bay.height) * TILE_SIZE + 16,
       targetX: null,
@@ -810,7 +811,7 @@ export default function App() {
     setLogs((prev) => [
       ...prev.slice(-30),
       {
-        id: `log_${Date.now()}_${Math.random()}`,
+        id: `log_${observeClock('App.clock.2', 'App')}_${observeRandom('App.rand.8', 'App')}`,
         sol: stats.sol,
         timeStr,
         type,
@@ -892,10 +893,14 @@ export default function App() {
     observeTransition('state_commit', {
       stats,
       weather,
-      moduleCount: modules.length,
-      harvesterCount: harvesters.length,
+      modules,
+      harvesters,
+      spicePatches,
+      oreDeposits,
+      techNodes,
+      contract,
     });
-  }, [stats, weather, modules.length, harvesters.length]);
+  }, [stats, weather, modules, harvesters, spicePatches, oreDeposits, techNodes, contract]);
 
   useEffect(() => {
     if (gameSpeed === 0) return;
@@ -1063,9 +1068,9 @@ export default function App() {
           : pool;
         const list = exposed.length > 0 ? exposed : pool;
         if (list.length === 0) return;
-        const target = list[Math.floor(Math.random() * list.length)];
+        const target = list[Math.floor(observeRandom('App.rand.9', 'App') * list.length)];
         const hardened = reason === 'storm' && hasTech('storm_hardening');
-        const raw = reason === 'meteor' ? 24 + Math.random() * 16 : reason === 'tremor' ? 10 + Math.random() * 8 : 5 + Math.random() * 4;
+        const raw = reason === 'meteor' ? 24 + observeRandom('App.rand.10', 'App') * 16 : reason === 'tremor' ? 10 + observeRandom('App.rand.11', 'App') * 8 : 5 + observeRandom('App.rand.12', 'App') * 4;
         const amount = Math.max(1, Math.round(raw * (hardened ? 0.35 : 1)));
         const nextHealth = Math.max(0, target.health - amount);
         const offline = nextHealth <= 0;
@@ -1759,13 +1764,13 @@ export default function App() {
         const nextDur = prevWeather.duration - dt;
         if (nextDur <= 0) {
           // Roll new weather event
-          const roll = Math.random();
+          const roll = observeRandom('App.rand.13', 'App');
           if (roll < 0.45) {
             return {
               type: 'clear',
               name: 'Clear Martian Skies',
               description: 'Clear conditions across the sector.',
-              duration: Math.random() * 90 + 90,
+              duration: observeRandom('App.rand.14', 'App') * 90 + 90,
               maxDuration: 180,
               severity: 0,
             };
@@ -1774,7 +1779,7 @@ export default function App() {
               type: 'dust_veil',
               name: 'Atmospheric Dust Veil',
               description: 'Moderate airborne particulate reducing solar output.',
-              duration: Math.random() * 45 + 40,
+              duration: observeRandom('App.rand.15', 'App') * 45 + 40,
               maxDuration: 90,
               severity: 0.35,
             };
@@ -1785,7 +1790,7 @@ export default function App() {
               type: 'dust_storm',
               name: 'Severe Dust Storm',
               description: 'Dangerous winds and heavy sand. Harvesters slowed, solar penalized.',
-              duration: Math.random() * 50 + 40,
+              duration: observeRandom('App.rand.16', 'App') * 50 + 40,
               maxDuration: 90,
               severity: 0.85,
             };
@@ -1830,8 +1835,8 @@ export default function App() {
         }
 
         // 0.1% chance per tick to trigger an event
-        if (Math.random() < 0.001) {
-          const roll = Math.random();
+        if (observeRandom('App.rand.17', 'App') < 0.001) {
+          const roll = observeRandom('App.rand.18', 'App');
           let newEvent: RandomEvent;
           if (roll < 0.33) {
             newEvent = {
@@ -2075,7 +2080,7 @@ export default function App() {
                 }
 
                 // Play occasional pulse sound
-                if (Math.random() < 0.2) {
+                if (observeRandom('App.rand.19', 'App') < 0.2) {
                   sound.playMiningPulse();
                 }
 
@@ -2338,7 +2343,7 @@ export default function App() {
             if (updated.timer <= 0) {
               // Pick a random building to walk to
               if (modules.length > 0) {
-                const targetMod = modules[Math.floor(Math.random() * modules.length)];
+                const targetMod = modules[Math.floor(observeRandom('App.rand.20', 'App') * modules.length)];
                 // Target a valid point right outside the building doors
                 const apron = findDockingApron(targetMod, updated.x, updated.y, modules, 18, []);
                 updated.targetX = apron.x;
@@ -2361,7 +2366,7 @@ export default function App() {
                 updated.waypoints = updated.waypoints.slice(1);
               } else {
                 updated.state = 'idle';
-                updated.timer = Math.random() * 10 + 5; // Idle 5-15s
+                updated.timer = observeRandom('App.rand.21', 'App') * 10 + 5; // Idle 5-15s
                 updated.waypoints = [];
               }
             } else {
@@ -2389,21 +2394,21 @@ export default function App() {
         // Spawn logic (max 1 worker per 2 population, up to 25)
         const pop = statsRef.current?.population || 8;
         const maxWorkers = Math.min(25, Math.max(0, Math.floor(pop / 2)));
-        if (updatedWorkers.length < maxWorkers && Math.random() < 0.2 * dt && modules.length > 0) {
-          const spawnMod = modules[Math.floor(Math.random() * modules.length)];
+        if (updatedWorkers.length < maxWorkers && observeRandom('App.rand.22', 'App') < 0.2 * dt && modules.length > 0) {
+          const spawnMod = modules[Math.floor(observeRandom('App.rand.23', 'App') * modules.length)];
           const spawnX = spawnMod.x * 48 + 24;
           const spawnY = spawnMod.y * 48 + 24;
           updatedWorkers.push({
-            id: `worker_${Date.now()}_${Math.random()}`,
-            x: spawnX + (Math.random() * 20 - 10),
-            y: spawnY + (Math.random() * 20 - 10),
+            id: `worker_${observeClock('App.clock.3', 'App')}_${observeRandom('App.rand.24', 'App')}`,
+            x: spawnX + (observeRandom('App.rand.25', 'App') * 20 - 10),
+            y: spawnY + (observeRandom('App.rand.26', 'App') * 20 - 10),
             targetX: null,
             targetY: null,
             waypoints: [],
-            angle: Math.random() * Math.PI * 2,
+            angle: observeRandom('App.rand.27', 'App') * Math.PI * 2,
             state: 'idle',
-            timer: Math.random() * 5 + 2,
-            transport: Math.random() > 0.5 ? 'rover' : 'walking',
+            timer: observeRandom('App.rand.28', 'App') * 5 + 2,
+            transport: observeRandom('App.rand.29', 'App') > 0.5 ? 'rover' : 'walking',
           });
         }
         
@@ -2450,7 +2455,7 @@ export default function App() {
     }));
 
     const newModule: ColonyModule = {
-      id: `mod_${Date.now()}`,
+      id: `mod_${observeClock('App.clock.4', 'App')}`,
       type: buildPlacingType,
       x: gridX,
       y: gridY,
@@ -2494,7 +2499,7 @@ export default function App() {
     }));
 
     const newHarvester: Harvester = {
-      id: `harvester_${Date.now()}`,
+      id: `harvester_${observeClock('App.clock.5', 'App')}`,
       name: `Harvester ${['Beta', 'Gamma', 'Delta', 'Titan', 'Apex', 'Vanguard', 'Omega'][harvesters.length % 7]}`,
       model: spec.model,
       x: spawnX,

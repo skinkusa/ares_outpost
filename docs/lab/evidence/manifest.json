@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "programmeId": "MGL-ARES-001A.4",
+  "targetUrl": "http://127.0.0.1:4173/",
+  "executions": [
+    {
+      "scenarioId": "disabled_control",
+      "captureEnabled": false,
+      "hasApi": false,
+      "title": "Ares Outpost: Mars Colony & Spice Harvester Sim",
+      "runtimeMs": 2664,
+      "fixtureFile": null,
+      "bytes": 0,
+      "sha256": null,
+      "summary": null
+    },
+    {
+      "scenarioId": "init_and_progression_r1",
+      "captureEnabled": true,
+      "hasApi": true,
+      "title": "Ares Outpost: Mars Colony & Spice Harvester Sim",
+      "runtimeMs": 2808,
+      "fixtureFile": "init_and_progression_r1.json",
+      "bytes": 308338,
+      "sha256": "eca711c3934989f4d9849dd210e1733f95b4236af033e189033b8d5de0145c11",
+      "summary": {
+        "complete": true,
+        "truncated": false,
+        "terminationReason": "active",
+        "totalEventsObserved": 1000,
+        "randomDraws": 926,
+        "clockReads": 35,
+        "transitions": 39
+      }
+    },
+    {
+      "scenarioId": "init_and_progression_r2",
+      "captureEnabled": true,
+      "hasApi": true,
+      "title": "Ares Outpost: Mars Colony & Spice Harvester Sim",
+      "runtimeMs": 2776,
+      "fixtureFile": "init_and_progression_r2.json",
+      "bytes": 319811,
+      "sha256": "6c02779c43e56a753bc4c47c00e8a75ce92c8dda63ea6d4bb23317d067e342cb",
+      "summary": {
+        "complete": true,
+        "truncated": false,
+        "terminationReason": "active",
+        "totalEventsObserved": 1005,
+        "randomDraws": 928,
+        "clockReads": 36,
+        "transitions": 41
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { observeClock, observeRandom } from '../lab/observability';
 import { GRID_SIZE, TILE_SIZE, WORLD_HEIGHT, WORLD_WIDTH } from './constants';
 import { OreDeposit, SpicePatch } from '../types/colony';
 
@@ -62,8 +63,8 @@ export function generateMarsTerrain(): MarsTerrainData {
   const craterCount = 30;
   for (let i = 0; i < craterCount; i++) {
     // Avoid center starting base area (around center x: 1920, y: 1920)
-    let cx = Math.random() * (WORLD_WIDTH - 260) + 130;
-    let cy = Math.random() * (WORLD_HEIGHT - 260) + 130;
+    let cx = observeRandom('terrain.rand.1', 'terrain') * (WORLD_WIDTH - 260) + 130;
+    let cy = observeRandom('terrain.rand.2', 'terrain') * (WORLD_HEIGHT - 260) + 130;
     const distToCenter = Math.hypot(cx - WORLD_WIDTH / 2, cy - WORLD_HEIGHT / 2);
     if (distToCenter < 380) {
       // Push outward
@@ -73,33 +74,33 @@ export function generateMarsTerrain(): MarsTerrainData {
     craters.push({
       x: cx,
       y: cy,
-      radius: Math.random() * 60 + 35,
-      depth: Math.random() * 0.4 + 0.6,
+      radius: observeRandom('terrain.rand.3', 'terrain') * 60 + 35,
+      depth: observeRandom('terrain.rand.4', 'terrain') * 0.4 + 0.6,
     });
   }
 
   // Generate 100-120 scattered basalt rocks across the vast terrain
   for (let i = 0; i < 110; i++) {
     rocks.push({
-      x: Math.random() * WORLD_WIDTH,
-      y: Math.random() * WORLD_HEIGHT,
-      radius: Math.random() * 12 + 6,
-      angle: Math.random() * Math.PI * 2,
+      x: observeRandom('terrain.rand.5', 'terrain') * WORLD_WIDTH,
+      y: observeRandom('terrain.rand.6', 'terrain') * WORLD_HEIGHT,
+      radius: observeRandom('terrain.rand.7', 'terrain') * 12 + 6,
+      angle: observeRandom('terrain.rand.8', 'terrain') * Math.PI * 2,
     });
   }
 
   // Generate wavy sand dune ridges spanning the entire map height
   const duneCount = 13;
   for (let i = 0; i < duneCount; i++) {
-    const startY = (i / duneCount) * WORLD_HEIGHT + (Math.random() - 0.5) * 100;
+    const startY = (i / duneCount) * WORLD_HEIGHT + (observeRandom('terrain.rand.9', 'terrain') - 0.5) * 100;
     const points: Array<{ x: number; y: number }> = [];
     const segments = 16;
     for (let s = 0; s <= segments; s++) {
       const px = (s / segments) * WORLD_WIDTH;
-      const py = startY + Math.sin(s * 0.85 + i * 1.1) * 70 + (Math.random() - 0.5) * 25;
+      const py = startY + Math.sin(s * 0.85 + i * 1.1) * 70 + (observeRandom('terrain.rand.10', 'terrain') - 0.5) * 25;
       points.push({ x: px, y: py });
     }
-    dunes.push({ points, width: Math.random() * 22 + 26 });
+    dunes.push({ points, width: observeRandom('terrain.rand.11', 'terrain') * 22 + 26 });
   }
 
   // Spawn initial Spice Patches in various sectors of Mars
@@ -136,7 +137,7 @@ export function generateMarsTerrain(): MarsTerrainData {
     const radius = loc.richness === 'pure_vein' ? 58 : loc.richness === 'rich' ? 48 : 38;
     const placed = pushOutsideOutpost(loc.x, loc.y, radius);
     spicePatches.push({
-      id: `spice_${idx}_${Date.now()}`,
+      id: `spice_${idx}_${observeClock('terrain.clock.1', 'terrain')}`,
       x: placed.x,
       y: placed.y,
       radius,
@@ -144,7 +145,7 @@ export function generateMarsTerrain(): MarsTerrainData {
       maxAmount: loc.amount,
       richness: loc.richness,
       discovered: true,
-      pulseOffset: Math.random() * Math.PI * 2,
+      pulseOffset: observeRandom('terrain.rand.12', 'terrain') * Math.PI * 2,
     });
   });
   
@@ -154,8 +155,8 @@ export function generateMarsTerrain(): MarsTerrainData {
     let y = 2;
     const orePadding = 28;
     for (let attempt = 0; attempt < 50; attempt++) {
-      x = Math.floor(Math.random() * (GRID_SIZE - 4)) + 2;
-      y = Math.floor(Math.random() * (GRID_SIZE - 4)) + 2;
+      x = Math.floor(observeRandom('terrain.rand.13', 'terrain') * (GRID_SIZE - 4)) + 2;
+      y = Math.floor(observeRandom('terrain.rand.14', 'terrain') * (GRID_SIZE - 4)) + 2;
       if (isClearOfOutpost((x + 0.5) * TILE_SIZE, (y + 0.5) * TILE_SIZE, orePadding)) break;
     }
     if (!isClearOfOutpost((x + 0.5) * TILE_SIZE, (y + 0.5) * TILE_SIZE, orePadding)) {
@@ -164,10 +165,10 @@ export function generateMarsTerrain(): MarsTerrainData {
       y = Math.min(GRID_SIZE - 3, Math.max(2, Math.floor(placed.y / TILE_SIZE)));
     }
     oreDeposits.push({
-      id: `ore_${i}_${Date.now()}`,
+      id: `ore_${i}_${observeClock('terrain.clock.2', 'terrain')}`,
       x,
       y,
-      size: Math.random() > 0.7 ? 'large' : Math.random() > 0.4 ? 'medium' : 'small',
+      size: observeRandom('terrain.rand.15', 'terrain') > 0.7 ? 'large' : observeRandom('terrain.rand.16', 'terrain') > 0.4 ? 'medium' : 'small',
       depleted: false,
     });
   }
@@ -184,8 +185,8 @@ export function spawnNewSpicePatch(existing: SpicePatch[]): SpicePatch {
   let x = 0;
   let y = 0;
   while (attempts < 30) {
-    x = Math.random() * (WORLD_WIDTH - 300) + 150;
-    y = Math.random() * (WORLD_HEIGHT - 300) + 150;
+    x = observeRandom('terrain.rand.17', 'terrain') * (WORLD_WIDTH - 300) + 150;
+    y = observeRandom('terrain.rand.18', 'terrain') * (WORLD_HEIGHT - 300) + 150;
     if (isClearOfOutpost(x, y, 58)) break;
     attempts++;
   }
@@ -195,18 +196,18 @@ export function spawnNewSpicePatch(existing: SpicePatch[]): SpicePatch {
     y = placed.y;
   }
 
-  const richnessRoll = Math.random();
+  const richnessRoll = observeRandom('terrain.rand.19', 'terrain');
   const richness: 'standard' | 'rich' | 'pure_vein' =
     richnessRoll > 0.75 ? 'pure_vein' : richnessRoll > 0.4 ? 'rich' : 'standard';
   const amount =
     richness === 'pure_vein'
-      ? Math.floor(Math.random() * 600 + 1000)
+      ? Math.floor(observeRandom('terrain.rand.20', 'terrain') * 600 + 1000)
       : richness === 'rich'
-      ? Math.floor(Math.random() * 400 + 600)
-      : Math.floor(Math.random() * 300 + 400);
+      ? Math.floor(observeRandom('terrain.rand.21', 'terrain') * 400 + 600)
+      : Math.floor(observeRandom('terrain.rand.22', 'terrain') * 300 + 400);
 
   return {
-    id: `spice_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+    id: `spice_${observeClock('terrain.clock.3', 'terrain')}_${Math.floor(observeRandom('terrain.rand.23', 'terrain') * 1000)}`,
     x,
     y,
     radius: richness === 'pure_vein' ? 58 : richness === 'rich' ? 48 : 38,
@@ -214,6 +215,6 @@ export function spawnNewSpicePatch(existing: SpicePatch[]): SpicePatch {
     maxAmount: amount,
     richness,
     discovered: true,
-    pulseOffset: Math.random() * Math.PI * 2,
+    pulseOffset: observeRandom('terrain.rand.24', 'terrain') * Math.PI * 2,
   };
 }

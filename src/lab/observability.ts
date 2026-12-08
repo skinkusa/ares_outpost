@@ -1,7 +1,7 @@
 /**
- * MGL-ARES-001A.3 — Minimal Scientific Observability Instrumentation
+ * MGL-ARES-001A.4 — Complete Scientific Observability Instrumentation
  * Disabled by default. Preserves existing Math.random(), Date.now(),
- * React batching, and gameplay semantics with zero side-effects when disabled.
+ * performance.now(), React batching, and gameplay semantics.
  */
 
 export interface RandomObservation {
@@ -14,6 +14,7 @@ export interface RandomObservation {
 export interface ClockObservation {
   seq: number;
   siteId: string;
+  api: 'Date.now' | 'performance.now';
   context: string;
   value: number;
 }
@@ -25,15 +26,17 @@ export interface TransitionObservation {
 }
 
 export interface EvidenceBundle {
-  schemaVersion: 1;
-  programmeId: 'MGL-ARES-001A.3';
+  schemaVersion: 2;
+  programmeId: 'MGL-ARES-001A.4';
   scenarioId: string;
   subjectSha: string;
   complete: boolean;
   truncated: boolean;
   terminationReason: 'active' | 'stopped' | 'capacity_exceeded' | 'error';
   maxEvents: number;
+  maxBytes: number;
   totalEventsObserved: number;
+  estimatedBytes: number;
   randomDraws: RandomObservation[];
   clockReads: ClockObservation[];
   transitions: TransitionObservation[];
@@ -44,6 +47,7 @@ export interface CaptureConfig {
   scenarioId?: string;
   subjectSha?: string;
   maxEvents?: number;
+  maxBytes?: number;
 }
 
 let enabled = false;
@@ -51,15 +55,17 @@ let seqCounter = 0;
 let bundle: EvidenceBundle | null = null;
 
 const createEmptyBundle = (config: CaptureConfig = {}): EvidenceBundle => ({
-  schemaVersion: 1,
-  programmeId: 'MGL-ARES-001A.3',
+  schemaVersion: 2,
+  programmeId: 'MGL-ARES-001A.4',
   scenarioId: config.scenarioId ?? 'unnamed',
   subjectSha: config.subjectSha ?? 'c480f8094d71b03b38eaa2113322e795b5ab89cf',
   complete: true,
   truncated: false,
   terminationReason: 'active',
   maxEvents: Math.max(1, config.maxEvents ?? 5000),
+  maxBytes: Math.max(1024, config.maxBytes ?? 2 * 1024 * 1024),
   totalEventsObserved: 0,
+  estimatedBytes: 0,
   randomDraws: [],
   clockReads: [],
   transitions: [],
@@ -96,9 +102,12 @@ export const getEvidenceBundle = (): EvidenceBundle | null => {
   }
 };
 
-const checkCapacity = (): boolean => {
+const checkCapacity = (addedBytes: number): boolean => {
   if (!bundle || bundle.truncated) return false;
-  if (bundle.totalEventsObserved >= bundle.maxEvents) {
+  if (
+    bundle.totalEventsObserved >= bundle.maxEvents ||
+    bundle.estimatedBytes + addedBytes > bundle.maxBytes
+  ) {
     bundle.truncated = true;
     bundle.complete = false;
     bundle.terminationReason = 'capacity_exceeded';
@@ -107,15 +116,13 @@ const checkCapacity = (): boolean => {
   return true;
 };
 
-/**
- * Preserves exact 1:1 Math.random() consumption regardless of enabled state.
- */
 export const observeRandom = (siteId: string, context: string): number => {
   const value = Math.random();
   if (!enabled || !bundle) return value;
   try {
-    if (!checkCapacity()) return value;
+    if (!checkCapacity(64)) return value;
     bundle.totalEventsObserved += 1;
+    bundle.estimatedBytes += 64;
     bundle.randomDraws.push({ seq: ++seqCounter, siteId, context, value });
   } catch (err) {
     bundle.complete = false;
@@ -125,16 +132,14 @@ export const observeRandom = (siteId: string, context: string): number => {
   return value;
 };
 
-/**
- * Preserves exact 1:1 Date.now() read regardless of enabled state.
- */
 export const observeClock = (siteId: string, context: string): number => {
   const value = Date.now();
   if (!enabled || !bundle) return value;
   try {
-    if (!checkCapacity()) return value;
+    if (!checkCapacity(64)) return value;
     bundle.totalEventsObserved += 1;
-    bundle.clockReads.push({ seq: ++seqCounter, siteId, context, value });
+    bundle.estimatedBytes += 64;
+    bundle.clockReads.push({ seq: ++seqCounter, siteId, api: 'Date.now', context, value });
   } catch (err) {
     bundle.complete = false;
     bundle.terminationReason = 'error';
@@ -143,19 +148,33 @@ export const observeClock = (siteId: string, context: string): number => {
   return value;
 };
 
-/**
- * Records an immutable snapshot of an authoritative transition when enabled.
- * Performs zero work when disabled.
- */
+export const observePerfNow = (siteId: string, context: string): number => {
+  const value = performance.now();
+  if (!enabled || !bundle) return value;
+  try {
+    if (!checkCapacity(64)) return value;
+    bundle.totalEventsObserved += 1;
+    bundle.estimatedBytes += 64;
+    bundle.clockReads.push({ seq: ++seqCounter, siteId, api: 'performance.now', context, value });
+  } catch (err) {
+    bundle.complete = false;
+    bundle.terminationReason = 'error';
+    bundle.errors.push(String(err));
+  }
+  return value;
+};
+
 export const observeTransition = (
   kind: TransitionObservation['kind'],
   payload: unknown
 ): void => {
   if (!enabled || !bundle) return;
   try {
-    if (!checkCapacity()) return;
+    const serializedLen = JSON.stringify(payload)?.length ?? 64;
+    if (!checkCapacity(serializedLen)) return;
     const immutablePayload = structuredClone(payload);
     bundle.totalEventsObserved += 1;
+    bundle.estimatedBytes += serializedLen;
     bundle.transitions.push({ seq: ++seqCounter, kind, payload: immutablePayload });
   } catch (err) {
     bundle.complete = false;
@@ -163,3 +182,20 @@ export const observeTransition = (
     bundle.errors.push(String(err));
   }
 };
+
+// Safe research-only browser bridge: only attaches when explicitly pre-armed
+// by the isolated CDP runner via Page.addScriptToEvaluateOnNewDocument.
+const g = globalThis as Record<string, unknown>;
+if (g.__ARES_LAB_RESEARCH_MODE__ === true) {
+  const cfg = (g.__ARES_LAB_CAPTURE_CONFIG__ as CaptureConfig | undefined) ?? undefined;
+  if (cfg) {
+    enableResearchCapture(cfg);
+  }
+  g.__ARES_LAB_API__ = {
+    enableResearchCapture,
+    disableResearchCapture,
+    resetResearchCapture,
+    getEvidenceBundle,
+    isResearchCaptureEnabled,
+  };
+}
