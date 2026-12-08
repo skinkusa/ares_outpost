@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "programmeId": "MGL-ARES-001B.3",
+  "stopAtTick": 8,
+  "reference": {
+    "runtimeMs": 1919,
+    "bytes": 181933,
+    "sha256": "071e66e55b7b2cb143485fcafd02542316cf9379d67e3285c683f70b2d0c6b07",
+    "complete": true,
+    "terminationReason": "stopped"
+  },
+  "replay": {
+    "runtimeMs": 1569,
+    "bytes": 181930,
+    "sha256": "3fed877307f87a1df8737d50589f057ce044027f6bc49a9743f5369345002fdc",
+    "complete": true,
+    "terminationReason": "stopped"
+  },
+  "comparison": {
+    "randomExact": true,
+    "clockExact": true,
+    "refRandomCount": 910,
+    "repRandomCount": 910,
+    "refClockCount": 36,
+    "repClockCount": 36,
+    "refTickCount": 8,
+    "repTickCount": 8,
+    "refCommitCount": 9,
+    "repCommitCount": 9,
+    "finalStateExact": true,
+    "firstDivergence": null
+  }
+}

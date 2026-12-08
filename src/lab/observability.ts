@@ -1,8 +1,17 @@
 /**
- * MGL-ARES-001A.4 — Complete Scientific Observability Instrumentation
+ * MGL-ARES-001B.3 — Scientific Observability + Research-Only Replay Bridge
  * Disabled by default. Preserves existing Math.random(), Date.now(),
  * performance.now(), React batching, and gameplay semantics.
  */
+import {
+  assertReplayExhausted,
+  consumeReplayClock,
+  consumeReplayRandom,
+  installReplayTape,
+  isReplayActive,
+  ReplayTape,
+  uninstallReplayTape,
+} from './replay';
 
 export interface RandomObservation {
   seq: number;
@@ -48,10 +57,13 @@ export interface CaptureConfig {
   subjectSha?: string;
   maxEvents?: number;
   maxBytes?: number;
+  stopAtTick?: number;
 }
 
 let enabled = false;
 let seqCounter = 0;
+let tickCount = 0;
+let stopAtTickLimit: number | null = null;
 let bundle: EvidenceBundle | null = null;
 
 const createEmptyBundle = (config: CaptureConfig = {}): EvidenceBundle => ({
@@ -76,6 +88,8 @@ export const isResearchCaptureEnabled = (): boolean => enabled;
 
 export const enableResearchCapture = (config: CaptureConfig = {}): void => {
   seqCounter = 0;
+  tickCount = 0;
+  stopAtTickLimit = config.stopAtTick ?? null;
   bundle = createEmptyBundle(config);
   enabled = true;
 };
@@ -90,7 +104,10 @@ export const disableResearchCapture = (): void => {
 export const resetResearchCapture = (): void => {
   enabled = false;
   seqCounter = 0;
+  tickCount = 0;
+  stopAtTickLimit = null;
   bundle = null;
+  uninstallReplayTape();
 };
 
 export const getEvidenceBundle = (): EvidenceBundle | null => {
@@ -117,7 +134,7 @@ const checkCapacity = (addedBytes: number): boolean => {
 };
 
 export const observeRandom = (siteId: string, context: string): number => {
-  const value = Math.random();
+  const value = isReplayActive() ? consumeReplayRandom(siteId) : Math.random();
   if (!enabled || !bundle) return value;
   try {
     if (!checkCapacity(64)) return value;
@@ -133,7 +150,7 @@ export const observeRandom = (siteId: string, context: string): number => {
 };
 
 export const observeClock = (siteId: string, context: string): number => {
-  const value = Date.now();
+  const value = isReplayActive() ? consumeReplayClock(siteId) : Date.now();
   if (!enabled || !bundle) return value;
   try {
     if (!checkCapacity(64)) return value;
@@ -170,6 +187,16 @@ export const observeTransition = (
 ): void => {
   if (!enabled || !bundle) return;
   try {
+    if (kind === 'tick_entry') {
+      tickCount += 1;
+      if (stopAtTickLimit !== null && tickCount > stopAtTickLimit) {
+        disableResearchCapture();
+        if (isReplayActive()) {
+          uninstallReplayTape();
+        }
+        return;
+      }
+    }
     const serializedLen = JSON.stringify(payload)?.length ?? 64;
     if (!checkCapacity(serializedLen)) return;
     const immutablePayload = structuredClone(payload);
@@ -187,6 +214,10 @@ export const observeTransition = (
 // by the isolated CDP runner via Page.addScriptToEvaluateOnNewDocument.
 const g = globalThis as Record<string, unknown>;
 if (g.__ARES_LAB_RESEARCH_MODE__ === true) {
+  const tape = g.__ARES_LAB_REPLAY_TAPE__ as ReplayTape | undefined;
+  if (tape) {
+    installReplayTape(tape);
+  }
   const cfg = (g.__ARES_LAB_CAPTURE_CONFIG__ as CaptureConfig | undefined) ?? undefined;
   if (cfg) {
     enableResearchCapture(cfg);
@@ -197,5 +228,6 @@ if (g.__ARES_LAB_RESEARCH_MODE__ === true) {
     resetResearchCapture,
     getEvidenceBundle,
     isResearchCaptureEnabled,
+    assertReplayExhausted,
   };
 }
