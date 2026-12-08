@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "programmeId": "MGL-ARES-001B.4",
+  "frozenSubjectSha": "c480f8094d71b03b38eaa2113322e795b5ab89cf",
+  "instrumentedReferenceSha": "2a7abafe99aca6dbe58864b839df986935e55d6b",
+  "b3ParentSha": "be532f1f063673363386ee2654c0f561e53080fe",
+  "researchBranch": "experiment/mgl-ares-001b4",
+  "verdict": "REVISE",
+  "sharedBrowserAndHeadless": [
+    "src/engine/construction.ts#computeConstructionUpdates",
+    "src/engine/commands.ts#applyToggleModuleActive",
+    "src/engine/commands.ts#applySellSpice"
+  ],
+  "browserReplayB4": {
+    "ticks": 8,
+    "commits": 9,
+    "randomDraws": 902,
+    "clockReads": 35,
+    "randomExact": true,
+    "clockExact": true,
+    "finalStateExact": true,
+    "firstDivergence": null,
+    "referenceSha256": "281744611af952484cd3daa97ee81ec64e3f58eb4f96456b6972341948377c5f",
+    "replaySha256": "6d30792d499c647fa865fae13b5de897bf7b7d64892cbfd0abb7c8329ac278e1"
+  },
+  "dependenciesAdded": 0,
+  "paidApiUsd": 0,
+  "nextAssignment": "MGL-ARES-001B.5: Extract remaining resource-delta, weather, harvester, and contract transitions from src/App.tsx into src/engine/ and run full headless-vs-browser replay parity."
+}

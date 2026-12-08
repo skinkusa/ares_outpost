@@ -7,6 +7,7 @@ import { observeClock, observeRandom } from './lab/observability';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { isResearchCaptureEnabled, observeTransition } from './lab/observability';
 import { computeConstructionUpdates } from './engine/construction';
+import { applySellSpice, applyToggleModuleActive } from './engine/commands';
 import confetti from 'canvas-confetti';
 import {
   ColonyEventLog,
@@ -2602,15 +2603,7 @@ export default function App() {
     const pricePerKg = 2.5 * mult * tariff;
     const revenue = Math.round(amount * pricePerKg);
 
-    setStats((prev) => ({
-      ...prev,
-      spice: prev.spice - amount,
-      credits: prev.credits + revenue,
-      totalCreditsEarned: prev.totalCreditsEarned + revenue,
-      rocketLaunchSeq: hasLaunchpad
-        ? (prev.rocketLaunchSeq ?? 0) + 1
-        : prev.rocketLaunchSeq,
-    }));
+    setStats((prev) => applySellSpice(prev, amount, pricePerKg, hasLaunchpad));
 
     sound.playRocketLaunch();
     confetti({
@@ -2748,9 +2741,7 @@ export default function App() {
 
   // Module Actions: Toggle Active, Upgrade, Repair, Demolish
   const handleToggleModuleActive = (moduleId: string) => {
-    setModules((prev) =>
-      prev.map((m) => (m.id === moduleId ? { ...m, isActive: !m.isActive } : m))
-    );
+    setModules((prev) => applyToggleModuleActive(prev, moduleId));
     setSelectedModule((prev) => (prev && prev.id === moduleId ? { ...prev, isActive: !prev.isActive } : prev));
   };
 
