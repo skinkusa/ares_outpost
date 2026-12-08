@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "programmeId": "MGL-ARES-001A.3",
+  "frozenSubjectSha": "c480f8094d71b03b38eaa2113322e795b5ab89cf",
+  "parentResearchSha": "9240810849e50e9223af3250b424189f4d6c5876",
+  "researchBranch": "experiment/mgl-ares-001a3",
+  "verdict": "REVISE",
+  "productionFilesModified": ["src/App.tsx"],
+  "newResearchFiles": [
+    "src/lab/observability.ts",
+    "src/lab/observability.test.ts"
+  ],
+  "coverage": {
+    "tickEntryHook": true,
+    "committedStateHook": true,
+    "randomCallSiteWrapping": "helper-ready-sites-deferred",
+    "clockCallSiteWrapping": "helper-ready-sites-deferred",
+    "browserSmokeCapture": false
+  },
+  "unitTestsPassed": true,
+  "dependenciesAdded": 0,
+  "paidApiUsd": 0
+}

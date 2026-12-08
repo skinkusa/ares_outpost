@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { isResearchCaptureEnabled, observeTransition } from './lab/observability';
 import confetti from 'canvas-confetti';
 import {
   ColonyEventLog,
@@ -887,10 +888,23 @@ export default function App() {
   // SIMULATION TICK LOOP (Runs every 100ms)
   // -------------------------------------------------------------
   useEffect(() => {
+    if (!isResearchCaptureEnabled()) return;
+    observeTransition('state_commit', {
+      stats,
+      weather,
+      moduleCount: modules.length,
+      harvesterCount: harvesters.length,
+    });
+  }, [stats, weather, modules.length, harvesters.length]);
+
+  useEffect(() => {
     if (gameSpeed === 0) return;
 
     const interval = setInterval(() => {
       const dt = 0.1 * gameSpeed; // scaled seconds
+      if (isResearchCaptureEnabled()) {
+        observeTransition('tick_entry', { gameSpeed, dt });
+      }
 
       const construction = modules.filter((m) => m.constructProgress < 100);
       if (construction.length > 0) {
