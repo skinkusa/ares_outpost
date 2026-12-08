@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "programmeId": "MGL-ARES-001B.2",
+  "frozenSubjectSha": "c480f8094d71b03b38eaa2113322e795b5ab89cf",
+  "instrumentedReferenceSha": "2a7abafe99aca6dbe58864b839df986935e55d6b",
+  "parentExtractionSha": "f8c9bc59ff720f1c167945f1f15fdb587b741142",
+  "researchBranch": "experiment/mgl-ares-001b2",
+  "verdict": "REVISE",
+  "newModules": [
+    "src/lab/replay.ts",
+    "src/engine/economy.ts",
+    "src/engine/headless.ts",
+    "src/engine/replay-and-continuation.test.ts"
+  ],
+  "testsPassed": [
+    "src/engine/replay-and-continuation.test.ts",
+    "src/engine/parity.test.ts",
+    "src/lab/observability.test.ts",
+    "tsc --noEmit",
+    "vite build"
+  ],
+  "dependenciesAdded": 0,
+  "paidApiUsd": 0,
+  "nextAssignment": "MGL-ARES-001B.3: Extract remaining App.tsx resource, weather, harvester, and contract transitions into src/engine/ and run full browser-vs-headless multi-tick replay parity."
+}
