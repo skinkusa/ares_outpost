@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "programmeId": "MGL-ARES-001B.5",
+  "authority": "Metaguard Lab — 05 Ares Outpost Research",
+  "repository": "skinkusa/ares_outpost",
+  "branch": "experiment/mgl-ares-001b5",
+  "shas": {
+    "originalProduction": "c480f8094d71b03b38eaa2113322e795b5ab89cf",
+    "instrumentedReference": "2a7abafe99aca6dbe58864b839df986935e55d6b",
+    "b3BrowserReplay": "be532f1f063673363386ee2654c0f561e53080fe",
+    "baselineB4Parent": "4355d3cdff60728d1d9ae3c2292ceb695e3bf700",
+    "codeCandidate": "b97f6abca94881b80b4ed21f5401f43df0d589de"
+  },
+  "frozenReference": {
+    "file": "docs/lab/evidence/b3_reference_8ticks.json",
+    "sha256": "071e66e55b7b2cb143485fcafd02542316cf9379d67e3285c683f70b2d0c6b07",
+    "modified": false,
+    "randomDraws": 910,
+    "clockReads": 36,
+    "ticks": 8,
+    "commits": 9
+  },
+  "b4ReferenceCorrection": {
+    "finding": "docs/lab/evidence/b4/b3_reference_8ticks.json is a regenerated candidate capture, not the frozen reference",
+    "b4CopySha256": "281744611af952484cd3daa97ee81ec64e3f58eb4f96456b6972341948377c5f",
+    "b4CopyRandomDraws": 902,
+    "b4CopyClockReads": 35,
+    "frozenTapeReplayedAgainstB4Candidate": {
+      "randomExact": true,
+      "clockExact": true,
+      "randomDraws": 910,
+      "clockReads": 36,
+      "commits": 9,
+      "finalStateExact": true,
+      "firstDivergence": null
+    }
+  },
+  "workstreams": {
+    "A_resourceEconomyAndLifeSupport": { "status": "complete", "modules": ["src/engine/economy.ts"] },
+    "B_weatherRadiationHazards": { "status": "complete", "modules": ["src/engine/weather.ts", "src/engine/economy.ts"] },
+    "C_harvesterOperations": { "status": "complete", "modules": ["src/engine/harvesters.ts"] },
+    "D_populationAndContracts": { "status": "complete", "modules": ["src/engine/population.ts", "src/engine/contracts.ts", "src/engine/economy.ts"] },
+    "E_headlessOrchestration": { "status": "complete", "modules": ["src/engine/tick.ts", "src/engine/headless.ts"] },
+    "F_persistence": { "status": "complete", "modules": ["src/engine/state.ts", "src/utils/colonySave.ts"] }
+  },
+  "extractedModules": [
+    { "path": "src/engine/tick.ts", "lines": 285, "role": "authoritative tick" },
+    { "path": "src/engine/economy.ts", "lines": 667, "role": "resource economy and life support" },
+    { "path": "src/engine/population.ts", "lines": 485, "role": "repairs, arrivals, casualties, workers" },
+    { "path": "src/engine/harvesters.ts", "lines": 450, "role": "harvester operations" },
+    { "path": "src/engine/weather.ts", "lines": 229, "role": "weather, hazards, random events" },
+    { "path": "src/engine/contracts.ts", "lines": 165, "role": "Earth contracts" },
+    { "path": "src/engine/state.ts", "lines": 146, "role": "shared state and clocks, save mapping" },
+    { "path": "src/engine/headless.ts", "lines": 67, "role": "headless execution" },
+    { "path": "src/engine/simulation.ts", "lines": 54, "role": "shared logger and sound cues" },
+    { "path": "src/engine/commands.ts", "lines": 50, "role": "player command reducers" },
+    { "path": "src/engine/construction.ts", "lines": 34, "role": "construction progress" }
+  ],
+  "appAfter": { "path": "src/App.tsx", "linesBefore": 3108, "linesAfter": 1295, "remainingTickLogic": "none" },
+  "comparisons": {
+    "frozenB3_vs_finalExtractedBrowser": {
+      "environment": "built production bundle, isolated headless Chrome profile, tape injected before document load",
+      "ticks": 8,
+      "commits": 9,
+      "randomDraws": { "candidate": 910, "reference": 910, "exact": true },
+      "clockReads": { "candidate": 36, "reference": 36, "exact": true },
+      "finalStateExact": true,
+      "finalStateSha256": "15e7247410ef59c36fab182b1be44fe935118a80a81859657e5a034bb8a4ee82",
+      "firstDivergence": null,
+      "errors": []
+    },
+    "frozenB3_vs_finalHeadless": {
+      "test": "src/engine/frozen-reference-parity.test.ts",
+      "ticks": 8,
+      "commits": 9,
+      "randomDrawsConsumed": 23,
+      "clockReadsConsumed": 1,
+      "initializationInputsAccountedSeparately": { "randomDraws": 887, "clockReads": 35 },
+      "exact": true
+    },
+    "commandParity": {
+      "sharedFunctions": ["applySellSpice", "applyToggleModuleActive", "calculateSellSpiceRevenue"],
+      "browser": { "action": "sell 10 kg spice via Earth shuttle", "spiceBefore": 45, "spiceAfter": 35, "creditsBefore": 220, "creditsAfter": 241 },
+      "headless": { "test": "src/engine/parity.test.ts", "input": "40 kg at 12 credits/kg", "spice": 60, "credits": 980 }
+    },
+    "internalSnapshotContinuation": { "test": "src/engine/replay-and-continuation.test.ts", "ticks": 4, "exact": true },
+    "browserSaveLoadContinuation": { "exact": true, "fieldsCompared": 8, "differingFields": [], "saveVersion": 1 },
+    "headlessSaveLoadContinuation": { "test": "src/engine/persistence.test.ts", "ticks": 10, "splitAt": 4, "exact": true }
+  },
+  "progressionScenarios": [
+    { "name": "resource-economy", "ticks": 10, "result": "pass" },
+    { "name": "weather-transition", "result": "pass" },
+    { "name": "harvester-mining", "ticks": 5, "result": "pass" },
+    { "name": "population-casualty", "ticks": 205, "result": "pass" },
+    { "name": "contract-hold", "ticks": 5, "result": "pass" }
+  ],
+  "checks": {
+    "tsc": "pass",
+    "viteBuild": "pass",
+    "tests": {
+      "parity": "pass",
+      "replayAndContinuation": "pass",
+      "frozenReferenceParity": "pass",
+      "persistence": "pass",
+      "progression": "pass",
+      "observability": "pass"
+    }
+  },
+  "resources": {
+    "browserExecutions": 6,
+    "browserExecutionsLimit": 24,
+    "cumulativeSimulationRuntimeSeconds": 50,
+    "cumulativeSimulationRuntimeLimitSeconds": 180,
+    "peakProcessRssMiB": 86,
+    "peakProcessHeapMiB": 11,
+    "memoryLimitMiB": 1024,
+    "newRetainedEvidenceBytes": 12288,
+    "newRetainedEvidenceLimitBytes": 8388608,
+    "newDependencies": 0,
+    "paidExpenditureUsd": 0
+  },
+  "ownerPreservation": {
+    "workspace": "/workspace/chats/a200b7df0ffcc2c70d7cf42a",
+    "head": "c480f8094d71b03b38eaa2113322e795b5ab89cf",
+    "trackedChanges": 0,
+    "untracked": [".research/"],
+    "isolation": "git worktree on experiment/mgl-ares-001b5",
+    "mergeDeployRelease": false,
+    "forcePush": false
+  },
+  "blockers": [],
+  "verdict": "GO"
+}
