@@ -12,6 +12,21 @@ export const applyToggleModuleActive = (
 };
 
 /**
+ * Authoritative spice sale price, lifted from src/App.tsx:handleSellSpice.
+ * Launchpad tariff and centrifuge multiplier are unchanged.
+ */
+export const calculateSellSpiceRevenue = (
+  amount: number,
+  hasLaunchpad: boolean,
+  hasSpiceCentrifuge: boolean
+): { pricePerKg: number; revenue: number } => {
+  const tariff = hasLaunchpad ? 1.0 : 0.85;
+  const mult = hasSpiceCentrifuge ? 1.4 : 1.0;
+  const pricePerKg = 2.5 * mult * tariff;
+  return { pricePerKg, revenue: Math.round(amount * pricePerKg) };
+};
+
+/**
  * Pure authoritative player command: sell spice for credits.
  * Preserves exact production semantics from src/App.tsx:handleSellSpice.
  */

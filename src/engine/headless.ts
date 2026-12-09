@@ -1,54 +1,67 @@
 import { applySellSpice, applyToggleModuleActive } from './commands';
-import { computeConstructionUpdates } from './construction';
-import { stepTimeOfDay } from './economy';
-import { ColonySimState } from './state';
+import { ColonySimClocks, ColonySimState, createSimClocks } from './state';
+import { stepAuthoritativeTick } from './tick';
 
 export type HeadlessCommand =
   | { type: 'toggle_module'; moduleId: string }
-  | { type: 'sell_spice'; amount: number; pricePerKg: number };
+  | { type: 'sell_spice'; amount: number; pricePerKg: number }
+  | { type: 'tick' };
+
+export interface HeadlessRunResult {
+  state: ColonySimState;
+  clocks: ColonySimClocks;
+  ticks: number;
+}
 
 /**
- * Headless execution slice using the exact same authoritative modules
- * shared with the browser game.
+ * Applies a player command through the same authoritative reducers the
+ * browser uses. Commands are not part of the tick body; they are queued
+ * between ticks exactly as the browser handlers do.
  */
-export const stepHeadlessSlice = (
+export const applyHeadlessCommand = (
   state: ColonySimState,
+  command: HeadlessCommand
+): ColonySimState => {
+  if (command.type === 'toggle_module') {
+    return { ...state, modules: applyToggleModuleActive(state.modules, command.moduleId) };
+  }
+  if (command.type === 'sell_spice') {
+    return { ...state, stats: applySellSpice(state.stats, command.amount, command.pricePerKg) };
+  }
+  return state;
+};
+
+/**
+ * Advances the complete authoritative simulation by one tick.
+ * This is the same function the browser tick loop calls.
+ */
+export const stepHeadless = (
+  state: ColonySimState,
+  clocks: ColonySimClocks,
   dt: number,
   commands: HeadlessCommand[] = []
-): ColonySimState => {
-  let modules = state.modules;
-  let stats = state.stats;
-
-  // 1. Apply queued player commands
-  for (const cmd of commands) {
-    if (cmd.type === 'toggle_module') {
-      modules = applyToggleModuleActive(modules, cmd.moduleId);
-    } else if (cmd.type === 'sell_spice') {
-      stats = applySellSpice(stats, cmd.amount, cmd.pricePerKg);
-    }
+): { state: ColonySimState; clocks: ColonySimClocks } => {
+  let next = state;
+  for (const command of commands) {
+    next = applyHeadlessCommand(next, command);
   }
+  const result = stepAuthoritativeTick(next, clocks, dt);
+  return { state: result.state, clocks: result.clocks };
+};
 
-  // 2. Apply construction progress
-  const updates = computeConstructionUpdates(modules, dt);
-  if (updates.length > 0) {
-    const byId = new Map(updates.map((u) => [u.id, u]));
-    modules = modules.map((m) => {
-      const u = byId.get(m.id);
-      return u ? { ...m, constructProgress: u.progress } : m;
-    });
+/** Advances the simulation by an arbitrary number of authoritative ticks. */
+export const runHeadlessSimulation = (
+  state: ColonySimState,
+  dt: number,
+  ticks: number,
+  clocks: ColonySimClocks = createSimClocks(state.stats)
+): HeadlessRunResult => {
+  let current = state;
+  let currentClocks = clocks;
+  for (let i = 0; i < ticks; i++) {
+    const step = stepHeadless(current, currentClocks, dt);
+    current = step.state;
+    currentClocks = step.clocks;
   }
-
-  // 3. Advance Sol / timeOfDay
-  const timeStep = stepTimeOfDay(stats.sol, stats.timeOfDay, stats.dayCycleSpeed, dt);
-  stats = {
-    ...stats,
-    sol: timeStep.sol,
-    timeOfDay: timeStep.timeOfDay,
-  };
-
-  return {
-    ...state,
-    stats,
-    modules,
-  };
+  return { state: current, clocks: currentClocks, ticks };
 };
